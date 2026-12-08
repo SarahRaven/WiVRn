@@ -1,23 +1,5 @@
-From 9873bdc4f2432a2530c4bd559d5d80610ffbacbb Mon Sep 17 00:00:00 2001
-From: galister <85970-galister@users.noreply.gitlab.freedesktop.org>
-Date: Fri, 18 Sep 2026 14:59:50 +0900
-Subject: [PATCH 11/13] st/oxr: add XR_VALVE_frame_controller_interaction
-
-Signed-off-by: galister <85970-galister@users.noreply.gitlab.freedesktop.org>
----
- CMakeLists.txt                                |   2 +
- cmake/MonadoSetOptions.cmake                  |   1 +
- .../XR_VALVE_frame_controller_interaction.h   |  25 +++
- src/xrt/auxiliary/bindings/bindings.json      | 191 ++++++++++++++++++
- .../include/xrt/xrt_config_build.h.cmake_in   |   1 +
- src/xrt/include/xrt/xrt_defines.h             |  48 +++++
- src/xrt/include/xrt/xrt_openxr_includes.h     |   1 +
- .../oxr_extension_support.py                  |   1 +
- 8 files changed, 270 insertions(+)
- create mode 100644 src/external/openxr_includes/openxr/XR_VALVE_frame_controller_interaction.h
-
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 7f35c711d..f24211755 100644
+index 020a92804..f24afb194 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -448,6 +448,7 @@ option(XRT_FEATURE_OPENXR_INTERACTION_CONTACTGLOVE2 "Enable XR_MND_contactglove2
@@ -32,25 +14,25 @@ index 7f35c711d..f24211755 100644
  	message(STATUS "#    FEATURE_OPENXR_INTERACTION_EXT_EYE_GAZE:               ${XRT_FEATURE_OPENXR_INTERACTION_EXT_EYE_GAZE}")
  	message(STATUS "#    FEATURE_OPENXR_INTERACTION_EXT_HAND:                   ${XRT_FEATURE_OPENXR_INTERACTION_EXT_HAND}")
  	message(STATUS "#    FEATURE_OPENXR_INTERACTION_EXT_PALM_POSE:              ${XRT_FEATURE_OPENXR_INTERACTION_EXT_PALM_POSE}")
-+	message(STATUS "#    FEATURE_OPENXR_INTERACTION_FRAME:                      ${XRT_FEATURE_OPENXR_INTERACTION_FRAME}")
++    message(STATUS "#    FEATURE_OPENXR_INTERACTION_FRAME:                      ${XRT_FEATURE_OPENXR_INTERACTION_FRAME}")
  	message(STATUS "#    FEATURE_OPENXR_INTERACTION_KHR_GENERIC:                ${XRT_FEATURE_OPENXR_INTERACTION_KHR_GENERIC}")
  	message(STATUS "#    FEATURE_OPENXR_INTERACTION_LOGITECH_MX_INK:            ${XRT_FEATURE_OPENXR_INTERACTION_LOGITECH_MX_INK}")
  	message(STATUS "#    FEATURE_OPENXR_INTERACTION_ML2:                        ${XRT_FEATURE_OPENXR_INTERACTION_ML2}")
 diff --git a/cmake/MonadoSetOptions.cmake b/cmake/MonadoSetOptions.cmake
-index 8f7fa6f85..a53089d7a 100644
+index 3dd3ef59d..672d75503 100644
 --- a/cmake/MonadoSetOptions.cmake
 +++ b/cmake/MonadoSetOptions.cmake
 @@ -141,6 +141,7 @@ function(monado_set_options)
  		XRT_FEATURE_OPENXR_INTERACTION_EXT_HAND
  		XRT_FEATURE_OPENXR_INTERACTION_EXT_PALM_POSE
  		XRT_FEATURE_OPENXR_INTERACTION_FB_PROXIMITY
-+		XRT_FEATURE_OPENXR_INTERACTION_FRAME
++        XRT_FEATURE_OPENXR_INTERACTION_FRAME
  		XRT_FEATURE_OPENXR_INTERACTION_KHR_GENERIC
+ 		XRT_FEATURE_OPENXR_INTERACTION_LOGITECH_MX_INK
  		XRT_FEATURE_OPENXR_INTERACTION_ML2
- 		XRT_FEATURE_OPENXR_INTERACTION_MNDX
 diff --git a/src/external/openxr_includes/openxr/XR_VALVE_frame_controller_interaction.h b/src/external/openxr_includes/openxr/XR_VALVE_frame_controller_interaction.h
 new file mode 100644
-index 000000000..d67826910
+index 000000000..291b2a9e7
 --- /dev/null
 +++ b/src/external/openxr_includes/openxr/XR_VALVE_frame_controller_interaction.h
 @@ -0,0 +1,25 @@
@@ -79,12 +61,11 @@ index 000000000..d67826910
 +#endif
 +
 +#endif
-\ No newline at end of file
 diff --git a/src/xrt/auxiliary/bindings/bindings.json b/src/xrt/auxiliary/bindings/bindings.json
-index 462ffbf43..003716a98 100644
+index 898a89b16..9a7c26bfc 100644
 --- a/src/xrt/auxiliary/bindings/bindings.json
 +++ b/src/xrt/auxiliary/bindings/bindings.json
-@@ -3258,6 +3258,197 @@
+@@ -3256,6 +3256,197 @@
  			}
  		},
  
@@ -283,7 +264,7 @@ index 462ffbf43..003716a98 100644
  			"title": "Meta Quest Touch Pro Controller",
  			"type": "tracked_controller",
 diff --git a/src/xrt/include/xrt/xrt_config_build.h.cmake_in b/src/xrt/include/xrt/xrt_config_build.h.cmake_in
-index 873b15b0a..81c547b90 100644
+index 5e6105374..261e07829 100644
 --- a/src/xrt/include/xrt/xrt_config_build.h.cmake_in
 +++ b/src/xrt/include/xrt/xrt_config_build.h.cmake_in
 @@ -78,6 +78,7 @@
@@ -295,7 +276,7 @@ index 873b15b0a..81c547b90 100644
  #cmakedefine XRT_FEATURE_OPENXR_INTERACTION_LOGITECH_MX_INK
  #cmakedefine XRT_FEATURE_OPENXR_INTERACTION_ML2
 diff --git a/src/xrt/include/xrt/xrt_defines.h b/src/xrt/include/xrt/xrt_defines.h
-index 996010e1a..3fa2bdd6a 100644
+index 609a38a4f..d94bb5722 100644
 --- a/src/xrt/include/xrt/xrt_defines.h
 +++ b/src/xrt/include/xrt/xrt_defines.h
 @@ -912,6 +912,9 @@ enum xrt_device_name
@@ -305,14 +286,14 @@ index 996010e1a..3fa2bdd6a 100644
 +	//! XR_VALVE_frame_controller_interaction
 +	XRT_DEVICE_FRAME_CONTROLLER,
 +
- 	// XR_KHR_generic_controller
+    // XR_KHR_generic_controller
  	XRT_DEVICE_GENERIC_CONTROLLER,
  
-@@ -1525,6 +1525,48 @@ enum xrt_input_name
+@@ -1525,6 +1528,48 @@ enum xrt_input_name
  	XRT_INPUT_MAGNETRA2_GRIP_POSE                               = XRT_INPUT_NAME(0X150B, POSE),
  	XRT_INPUT_MAGNETRA2_AIM_POSE                                = XRT_INPUT_NAME(0X150C, POSE),
  
-+	// XR_VALVE_frame_controller_interaction
++    // XR_VALVE_frame_controller_interaction
 +	// Right controller: a, b, x, y, menu
 +	XRT_INPUT_FRAME_A_CLICK                               = XRT_INPUT_NAME(0x1600, BOOLEAN),
 +	XRT_INPUT_FRAME_A_TOUCH                               = XRT_INPUT_NAME(0x1601, BOOLEAN),
@@ -357,7 +338,7 @@ index 996010e1a..3fa2bdd6a 100644
  	// clang-format on
  };
  
-@@ -1766,6 +1766,9 @@ enum xrt_output_name
+@@ -1766,6 +1811,9 @@ enum xrt_output_name
  
  	XRT_OUTPUT_NAME_CONTACTGLOVE2_HAPTIC                        = XRT_OUTPUT_NAME(0x0C00, VIBRATION),
  
@@ -368,7 +349,7 @@ index 996010e1a..3fa2bdd6a 100644
  	// Make sure to add a trailing comma to any new entries.
  };
 diff --git a/src/xrt/include/xrt/xrt_openxr_includes.h b/src/xrt/include/xrt/xrt_openxr_includes.h
-index e92948fb8..78f73a26c 100644
+index a1b73d018..0f319d6b2 100644
 --- a/src/xrt/include/xrt/xrt_openxr_includes.h
 +++ b/src/xrt/include/xrt/xrt_openxr_includes.h
 @@ -76,3 +76,4 @@ typedef __eglMustCastToProperFunctionPointerType (*PFNEGLGETPROCADDRESSPROC)(con
@@ -377,7 +358,7 @@ index e92948fb8..78f73a26c 100644
  #include "openxr/XR_MND_contactglove2_interaction.h"
 +#include "openxr/XR_VALVE_frame_controller_interaction.h"
 diff --git a/src/xrt/state_trackers/oxr/extension_support/oxr_extension_support.py b/src/xrt/state_trackers/oxr/extension_support/oxr_extension_support.py
-index e9be594f9..12b54fec4 100644
+index a774af4df..e4b0c6323 100644
 --- a/src/xrt/state_trackers/oxr/extension_support/oxr_extension_support.py
 +++ b/src/xrt/state_trackers/oxr/extension_support/oxr_extension_support.py
 @@ -118,6 +118,7 @@ EXTENSIONS = (
@@ -388,6 +369,3 @@ index e9be594f9..12b54fec4 100644
      # Experimental extensions, sorted alphabetically.
      ['XR_EXTX_overlay', 'XRT_FEATURE_OPENXR_OVERLAY'],
      ['XR_HTCX_vive_tracker_interaction', 'ALWAYS_DISABLED'],
--- 
-2.56.0
-
