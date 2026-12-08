@@ -286,7 +286,7 @@ index 609a38a4f..d94bb5722 100644
 +	//! XR_VALVE_frame_controller_interaction
 +	XRT_DEVICE_FRAME_CONTROLLER,
 +
-    // XR_KHR_generic_controller
+  // XR_KHR_generic_controller
  	XRT_DEVICE_GENERIC_CONTROLLER,
  
 @@ -1525,6 +1528,48 @@ enum xrt_input_name
