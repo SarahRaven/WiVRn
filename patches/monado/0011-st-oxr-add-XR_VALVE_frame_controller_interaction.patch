@@ -293,7 +293,7 @@ index 609a38a4f..d94bb5722 100644
  	XRT_INPUT_MAGNETRA2_GRIP_POSE                               = XRT_INPUT_NAME(0X150B, POSE),
  	XRT_INPUT_MAGNETRA2_AIM_POSE                                = XRT_INPUT_NAME(0X150C, POSE),
  
-+    // XR_VALVE_frame_controller_interaction
++	// XR_VALVE_frame_controller_interaction
 +	// Right controller: a, b, x, y, menu
 +	XRT_INPUT_FRAME_A_CLICK                               = XRT_INPUT_NAME(0x1600, BOOLEAN),
 +	XRT_INPUT_FRAME_A_TOUCH                               = XRT_INPUT_NAME(0x1601, BOOLEAN),
