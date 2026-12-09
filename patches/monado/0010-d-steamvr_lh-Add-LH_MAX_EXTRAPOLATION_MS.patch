@@ -1,5 +1,15 @@
+From d098ae99f41017945c2bacb8fcdb317c8b859085 Mon Sep 17 00:00:00 2001
+From: Sapphire <imsapphire0@gmail.com>
+Date: Wed, 26 Aug 2026 06:17:10 -0500
+Subject: [PATCH 2/2] d/steamvr_lh: Add LH_MAX_EXTRAPOLATION_MS
+
+Signed-off-by: Sapphire <imsapphire0@gmail.com>
+---
+ src/xrt/drivers/steamvr_lh/device.cpp | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
 diff --git a/src/xrt/drivers/steamvr_lh/device.cpp b/src/xrt/drivers/steamvr_lh/device.cpp
-index 09226691f..5754da991 100644
+index 09226691f..36c8b48e9 100644
 --- a/src/xrt/drivers/steamvr_lh/device.cpp
 +++ b/src/xrt/drivers/steamvr_lh/device.cpp
 @@ -56,6 +56,7 @@
@@ -20,7 +30,7 @@ index 09226691f..5754da991 100644
 +		if (raw == -1) {
 +			return INT64_MAX;
 +		}
-+		
++
 +		return raw * U_TIME_1MS_IN_NS;
 +	}();
 +
@@ -29,3 +39,6 @@ index 09226691f..5754da991 100644
  }
  
  void
+-- 
+2.56.1
+
