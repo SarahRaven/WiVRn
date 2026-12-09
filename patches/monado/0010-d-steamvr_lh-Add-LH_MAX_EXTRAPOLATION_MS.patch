@@ -1,34 +1,26 @@
-From d098ae99f41017945c2bacb8fcdb317c8b859085 Mon Sep 17 00:00:00 2001
-From: Sapphire <imsapphire0@gmail.com>
-Date: Wed, 26 Aug 2026 06:17:10 -0500
-Subject: [PATCH 2/2] d/steamvr_lh: Add LH_MAX_EXTRAPOLATION_MS
-
-Signed-off-by: Sapphire <imsapphire0@gmail.com>
----
- src/xrt/drivers/steamvr_lh/device.cpp | 13 ++++++++++++-
- 1 file changed, 12 insertions(+), 1 deletion(-)
-
 diff --git a/src/xrt/drivers/steamvr_lh/device.cpp b/src/xrt/drivers/steamvr_lh/device.cpp
-index fc3da6066..29304677f 100644
+index 09226691f..5754da991 100644
 --- a/src/xrt/drivers/steamvr_lh/device.cpp
 +++ b/src/xrt/drivers/steamvr_lh/device.cpp
-@@ -53,4 +53,5 @@
+@@ -56,6 +56,7 @@
  DEBUG_GET_ONCE_BOOL_OPTION(lh_emulate_hand, "LH_EMULATE_HAND", true)
  DEBUG_GET_ONCE_FLOAT_OPTION(lh_override_ipd, "LH_OVERRIDE_IPD_MM", -1.0f)
  DEBUG_GET_ONCE_BOOL_OPTION(lh_standby_on_exit, "LH_STANDBY_ON_EXIT", false)
 +DEBUG_GET_ONCE_NUM_OPTION(lh_max_extrapolation_ms, "LH_MAX_EXTRAPOLATION_MS", 50)
  
-@@ -777,7 +778,17 @@ ControllerDevice::get_hand_tracking(enum xrt_input_name name,
- void
- Device::get_pose(uint64_t at_timestamp_ns, xrt_space_relation *out_relation)
- {
+ namespace {
+ using namespace std::string_view_literals;
+@@ -832,7 +833,17 @@ Device::get_pose(uint64_t at_timestamp_ns, xrt_space_relation *out_relation)
+ 	if (!pose_valid.load(std::memory_order_relaxed)) {
+ 		sync_dark_pose();
+ 	}
 -	m_relation_history_get(this->relation_hist, at_timestamp_ns, out_relation);
 +	static const int64_t max_extrapolation_ns = []() -> int64_t {
 +		int64_t raw = debug_get_num_option_lh_max_extrapolation_ms();
 +		if (raw == -1) {
 +			return INT64_MAX;
 +		}
-+
++		
 +		return raw * U_TIME_1MS_IN_NS;
 +	}();
 +
@@ -36,7 +28,4 @@ index fc3da6066..29304677f 100644
 +	                               out_relation);
  }
  
- xrt_result_t
--- 
-2.55.0
-
+ void
